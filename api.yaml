@@ -3,8 +3,9 @@ info:
   title: Ciudadela del Futuro API
   version: "1.0.0"
   description: >
-    API demo (DDD + SOLID) con memoria en listas/Map. Permite gestionar órdenes
-    de construcción, inventario de materiales y simulación de reloj (mañana/noche).
+    API demo (DDD + SOLID) con memoria en listas/Map.
+    Permite gestionar órdenes de construcción, inventario
+    y un reloj simulado (mañana/noche).
 
 servers:
   - url: http://localhost:8080
@@ -21,7 +22,9 @@ paths:
               schema:
                 type: object
                 properties:
-                  status: { type: string, example: ok }
+                  status:
+                    type: string
+                    example: ok
 
   /api/orders:
     post:
@@ -34,7 +37,11 @@ paths:
               $ref: '#/components/schemas/CreateOrderReq'
             examples:
               casa:
-                value: { kind: "Casa", x: 1, y: 1, requestedAt: "2019-01-01" }
+                value:
+                  kind: Casa
+                  x: 1
+                  y: 1
+                  requestedAt: "2019-01-01"
       responses:
         "201":
           description: Orden creada
@@ -42,18 +49,8 @@ paths:
             application/json:
               schema:
                 $ref: '#/components/schemas/CreateOrderRes'
-              examples:
-                created:
-                  value:
-                    id: "d22d7a0e-3c8d-4a9a-9c6f-123456789abc"
-                    start: "2019-01-02"
-                    end: "2019-01-04"
-                    status: "Pending"
         "400":
-          description: Error de validación (materiales, coordenadas, tipo)
-          content:
-            text/plain:
-              schema: { type: string }
+          description: "Error de validación (materiales insuficientes, coordenadas ocupadas o tipo inválido)."
     get:
       summary: Listar órdenes
       responses:
@@ -63,7 +60,8 @@ paths:
             application/json:
               schema:
                 type: array
-                items: { $ref: '#/components/schemas/Order' }
+                items:
+                  $ref: '#/components/schemas/Order'
 
   /api/materials/reload:
     post:
@@ -72,7 +70,8 @@ paths:
         required: true
         content:
           application/json:
-            schema: { $ref: '#/components/schemas/ReloadReq' }
+            schema:
+              $ref: '#/components/schemas/ReloadReq'
             examples:
               demo:
                 value:
@@ -86,9 +85,6 @@ paths:
                 type: object
                 additionalProperties:
                   type: integer
-              examples:
-                after:
-                  value: { Ce: 1200, Gr: 700, Ar: 1050, Ma: 240, Ad: 1200 }
 
   /api/project/finish:
     get:
@@ -103,7 +99,7 @@ paths:
                 properties:
                   finishDate:
                     type: string
-                    description: Fecha en formato ISO o "N/A" si no hay órdenes
+                    description: Fecha ISO o "N/A" si no hay órdenes
                     example: "2019-01-12"
 
   /api/reports/summary:
@@ -114,15 +110,8 @@ paths:
           description: OK
           content:
             application/json:
-              schema: { $ref: '#/components/schemas/SummaryRes' }
-              examples:
-                demo:
-                  value:
-                    pending: 2
-                    inProgress: 1
-                    finishedByType:
-                      Casa: 3
-                      Lago: 1
+              schema:
+                $ref: '#/components/schemas/SummaryRes'
 
   /api/clock/set:
     post:
@@ -131,11 +120,15 @@ paths:
         - in: query
           name: date
           required: true
-          schema: { type: string, format: date }
+          schema:
+            type: string
+            format: date
           example: "2019-01-02"
       responses:
-        "200": { description: OK }
-        "400": { description: Falta parámetro ?date=YYYY-MM-DD }
+        "200":
+          description: OK
+        "400":
+          description: "Falta parámetro ?date=YYYY-MM-DD"
 
   /api/clock/now:
     get:
@@ -148,17 +141,22 @@ paths:
               schema:
                 type: object
                 properties:
-                  date: { type: string, format: date, example: "2019-01-02" }
+                  date:
+                    type: string
+                    format: date
+                    example: "2019-01-02"
 
   /api/checks/morning:
     post:
-      summary: Ejecutar check de "mañana" (pasa Pending→InProgress cuando corresponde)
+      summary: Ejecutar check de mañana (Pending→InProgress)
       parameters:
         - in: query
           name: date
           required: false
-          schema: { type: string, format: date }
-          description: Si no se envía, usa la fecha del reloj actual
+          schema:
+            type: string
+            format: date
+          description: "Si no se envía, usa la fecha del reloj actual."
       responses:
         "200":
           description: OK
@@ -167,18 +165,23 @@ paths:
               schema:
                 type: object
                 properties:
-                  startedToday: { type: integer, example: 1 }
-        "400": { description: Fecha inválida }
+                  startedToday:
+                    type: integer
+                    example: 1
+        "400":
+          description: "Fecha inválida."
 
   /api/checks/night:
     post:
-      summary: Ejecutar check de "noche" (pasa InProgress→Finished cuando corresponde)
+      summary: Ejecutar check de noche (InProgress→Finished)
       parameters:
         - in: query
           name: date
           required: false
-          schema: { type: string, format: date }
-          description: Si no se envía, usa la fecha del reloj actual
+          schema:
+            type: string
+            format: date
+          description: "Si no se envía, usa la fecha del reloj actual."
       responses:
         "200":
           description: OK
@@ -187,8 +190,11 @@ paths:
               schema:
                 type: object
                 properties:
-                  finishedToday: { type: integer, example: 1 }
-        "400": { description: Fecha inválida }
+                  finishedToday:
+                    type: integer
+                    example: 1
+        "400":
+          description: "Fecha inválida."
 
 components:
   schemas:
@@ -198,28 +204,40 @@ components:
       properties:
         kind:
           type: string
-          description: Tipo de construcción
           enum: [Casa, Lago, Cancha, Edificio, Gimnasio]
-        x: { type: integer, example: 1 }
-        y: { type: integer, example: 1 }
+        x:
+          type: integer
+          example: 1
+        y:
+          type: integer
+          example: 1
         requestedAt:
           type: string
           format: date
           example: "2019-01-01"
+
     CreateOrderRes:
       type: object
       properties:
-        id: { type: string, format: uuid }
-        start: { type: string, format: date }
-        end: { type: string, format: date }
+        id:
+          type: string
+          format: uuid
+        start:
+          type: string
+          format: date
+        end:
+          type: string
+          format: date
         status:
           type: string
           enum: [Pending, InProgress, Finished]
+
     Coordinates:
       type: object
       properties:
         x: { type: integer }
         y: { type: integer }
+
     Order:
       type: object
       properties:
@@ -229,9 +247,8 @@ components:
         requestedAt:  { type: string, format: date }
         plannedStart: { type: string, format: date }
         plannedEnd:   { type: string, format: date }
-        status:
-          type: string
-          enum: [Pending, InProgress, Finished]
+        status: { type: string, enum: [Pending, InProgress, Finished] }
+
     ReloadReq:
       type: object
       required: [materials]
@@ -240,9 +257,9 @@ components:
           type: object
           additionalProperties:
             type: integer
-          description: >
-            Mapa de material→cantidad. Claves esperadas: Ce, Gr, Ar, Ma, Ad.
+          description: "Mapa material→cantidad. Claves: Ce, Gr, Ar, Ma, Ad."
           example: { Ce: 200, Gr: 100, Ar: 150, Ma: 40, Ad: 200 }
+
     SummaryRes:
       type: object
       properties:
