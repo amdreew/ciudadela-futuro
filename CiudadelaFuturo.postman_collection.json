@@ -1,0 +1,240 @@
+{
+  "info": {
+    "name": "Ciudadela Futuro API",
+    "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
+  },
+  "item": [
+    {
+      "name": "Health",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/health",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "health"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Crear orden",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"kind\":\"Casa\",\"x\":1,\"y\":1,\"requestedAt\":\"2019-01-01\"}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/orders",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Listar órdenes",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/orders",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "orders"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Recargar materiales",
+      "request": {
+        "method": "POST",
+        "header": [
+          {
+            "key": "Content-Type",
+            "value": "application/json"
+          }
+        ],
+        "body": {
+          "mode": "raw",
+          "raw": "{\"materials\":{\"Ce\":200,\"Gr\":100,\"Ar\":150,\"Ma\":40,\"Ad\":200}}"
+        },
+        "url": {
+          "raw": "http://localhost:8080/api/materials/reload",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "materials",
+            "reload"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Fecha fin del proyecto",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/project/finish",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "project",
+            "finish"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Resumen",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/reports/summary",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "reports",
+            "summary"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Fijar reloj",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/clock/set?date=2019-01-02",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "clock",
+            "set"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "2019-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Ver reloj",
+      "request": {
+        "method": "GET",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/clock/now",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "clock",
+            "now"
+          ]
+        }
+      }
+    },
+    {
+      "name": "Morning check",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/checks/morning?date=2019-01-02",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "checks",
+            "morning"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "2019-01-02"
+            }
+          ]
+        }
+      }
+    },
+    {
+      "name": "Night check",
+      "request": {
+        "method": "POST",
+        "header": [],
+        "url": {
+          "raw": "http://localhost:8080/api/checks/night?date=2019-01-04",
+          "protocol": "http",
+          "host": [
+            "localhost"
+          ],
+          "port": "8080",
+          "path": [
+            "api",
+            "checks",
+            "night"
+          ],
+          "query": [
+            {
+              "key": "date",
+              "value": "2019-01-04"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
