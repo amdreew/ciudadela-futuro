@@ -1,0 +1,254 @@
+openapi: 3.0.3
+info:
+  title: Ciudadela del Futuro API
+  version: "1.0.0"
+  description: >
+    API demo (DDD + SOLID) con memoria en listas/Map. Permite gestionar órdenes
+    de construcción, inventario de materiales y simulación de reloj (mañana/noche).
+
+servers:
+  - url: http://localhost:8080
+
+paths:
+  /health:
+    get:
+      summary: Health check
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  status: { type: string, example: ok }
+
+  /api/orders:
+    post:
+      summary: Crear orden (solicitud + programación)
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema:
+              $ref: '#/components/schemas/CreateOrderReq'
+            examples:
+              casa:
+                value: { kind: "Casa", x: 1, y: 1, requestedAt: "2019-01-01" }
+      responses:
+        "201":
+          description: Orden creada
+          content:
+            application/json:
+              schema:
+                $ref: '#/components/schemas/CreateOrderRes'
+              examples:
+                created:
+                  value:
+                    id: "d22d7a0e-3c8d-4a9a-9c6f-123456789abc"
+                    start: "2019-01-02"
+                    end: "2019-01-04"
+                    status: "Pending"
+        "400":
+          description: Error de validación (materiales, coordenadas, tipo)
+          content:
+            text/plain:
+              schema: { type: string }
+    get:
+      summary: Listar órdenes
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: array
+                items: { $ref: '#/components/schemas/Order' }
+
+  /api/materials/reload:
+    post:
+      summary: Recargar materiales al inventario
+      requestBody:
+        required: true
+        content:
+          application/json:
+            schema: { $ref: '#/components/schemas/ReloadReq' }
+            examples:
+              demo:
+                value:
+                  materials: { Ce: 200, Gr: 100, Ar: 150, Ma: 40, Ad: 200 }
+      responses:
+        "200":
+          description: Inventario actualizado (mapa material→cantidad)
+          content:
+            application/json:
+              schema:
+                type: object
+                additionalProperties:
+                  type: integer
+              examples:
+                after:
+                  value: { Ce: 1200, Gr: 700, Ar: 1050, Ma: 240, Ad: 1200 }
+
+  /api/project/finish:
+    get:
+      summary: Fecha fin del proyecto (última orden programada)
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  finishDate:
+                    type: string
+                    description: Fecha en formato ISO o "N/A" si no hay órdenes
+                    example: "2019-01-12"
+
+  /api/reports/summary:
+    get:
+      summary: Resumen de estados y finalizados por tipo
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema: { $ref: '#/components/schemas/SummaryRes' }
+              examples:
+                demo:
+                  value:
+                    pending: 2
+                    inProgress: 1
+                    finishedByType:
+                      Casa: 3
+                      Lago: 1
+
+  /api/clock/set:
+    post:
+      summary: Fijar fecha del reloj simulado
+      parameters:
+        - in: query
+          name: date
+          required: true
+          schema: { type: string, format: date }
+          example: "2019-01-02"
+      responses:
+        "200": { description: OK }
+        "400": { description: Falta parámetro ?date=YYYY-MM-DD }
+
+  /api/clock/now:
+    get:
+      summary: Consultar fecha actual del reloj simulado
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  date: { type: string, format: date, example: "2019-01-02" }
+
+  /api/checks/morning:
+    post:
+      summary: Ejecutar check de "mañana" (pasa Pending→InProgress cuando corresponde)
+      parameters:
+        - in: query
+          name: date
+          required: false
+          schema: { type: string, format: date }
+          description: Si no se envía, usa la fecha del reloj actual
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  startedToday: { type: integer, example: 1 }
+        "400": { description: Fecha inválida }
+
+  /api/checks/night:
+    post:
+      summary: Ejecutar check de "noche" (pasa InProgress→Finished cuando corresponde)
+      parameters:
+        - in: query
+          name: date
+          required: false
+          schema: { type: string, format: date }
+          description: Si no se envía, usa la fecha del reloj actual
+      responses:
+        "200":
+          description: OK
+          content:
+            application/json:
+              schema:
+                type: object
+                properties:
+                  finishedToday: { type: integer, example: 1 }
+        "400": { description: Fecha inválida }
+
+components:
+  schemas:
+    CreateOrderReq:
+      type: object
+      required: [kind, x, y, requestedAt]
+      properties:
+        kind:
+          type: string
+          description: Tipo de construcción
+          enum: [Casa, Lago, Cancha, Edificio, Gimnasio]
+        x: { type: integer, example: 1 }
+        y: { type: integer, example: 1 }
+        requestedAt:
+          type: string
+          format: date
+          example: "2019-01-01"
+    CreateOrderRes:
+      type: object
+      properties:
+        id: { type: string, format: uuid }
+        start: { type: string, format: date }
+        end: { type: string, format: date }
+        status:
+          type: string
+          enum: [Pending, InProgress, Finished]
+    Coordinates:
+      type: object
+      properties:
+        x: { type: integer }
+        y: { type: integer }
+    Order:
+      type: object
+      properties:
+        id:   { type: string, format: uuid }
+        kind: { type: string, enum: [Casa, Lago, Cancha, Edificio, Gimnasio] }
+        coordinates: { $ref: '#/components/schemas/Coordinates' }
+        requestedAt:  { type: string, format: date }
+        plannedStart: { type: string, format: date }
+        plannedEnd:   { type: string, format: date }
+        status:
+          type: string
+          enum: [Pending, InProgress, Finished]
+    ReloadReq:
+      type: object
+      required: [materials]
+      properties:
+        materials:
+          type: object
+          additionalProperties:
+            type: integer
+          description: >
+            Mapa de material→cantidad. Claves esperadas: Ce, Gr, Ar, Ma, Ad.
+          example: { Ce: 200, Gr: 100, Ar: 150, Ma: 40, Ad: 200 }
+    SummaryRes:
+      type: object
+      properties:
+        pending: { type: integer }
+        inProgress: { type: integer }
+        finishedByType:
+          type: object
+          additionalProperties: { type: integer }
+          example: { Casa: 3, Lago: 1 }

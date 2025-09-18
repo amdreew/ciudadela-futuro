@@ -1,0 +1,12 @@
+version: "3.9"
+
+services:
+  ciudadela-futuro:
+    build: .
+    image: ciudadela-futuro:latest
+    container_name: ciudadela-futuro
+    ports:
+      - "8080:8080"
+    environment:
+      JAVA_OPTS: "-Xms256m -Xmx512m"
+    restart: unless-stopped

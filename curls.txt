@@ -1,0 +1,33 @@
+# 1) Health
+curl -s http://localhost:8080/health
+
+# 2) Crear orden
+curl -s -X POST http://localhost:8080/api/orders \
+  -H "Content-Type: application/json" \
+  -d '{"kind":"Casa","x":1,"y":1,"requestedAt":"2019-01-01"}'
+
+# 3) Listar órdenes
+curl -s http://localhost:8080/api/orders
+
+# 4) Recargar materiales
+curl -s -X POST http://localhost:8080/api/materials/reload \
+  -H "Content-Type: application/json" \
+  -d '{"materials":{"Ce":200,"Gr":100,"Ar":150,"Ma":40,"Ad":200}}'
+
+# 5) Fecha fin del proyecto
+curl -s http://localhost:8080/api/project/finish
+
+# 6) Resumen
+curl -s http://localhost:8080/api/reports/summary
+
+# 7) Fijar reloj
+curl -s -X POST "http://localhost:8080/api/clock/set?date=2019-01-02"
+
+# 8) Ver reloj
+curl -s http://localhost:8080/api/clock/now
+
+# 9) Morning check
+curl -s -X POST "http://localhost:8080/api/checks/morning?date=2019-01-02"
+
+# 10) Night check
+curl -s -X POST "http://localhost:8080/api/checks/night?date=2019-01-04"
